@@ -16,18 +16,20 @@ export default function CaseStudy() {
     // We need to fetch the project by slug, but our API fetch currently returns all projects.
     // For now we'll fetch all and find the one that matches.
     fetch(`${API_URL}/api/case-studies`)
-      .then(res => res.json())
+      .then(res => (res.ok ? res.json() : []))
       .then(data => {
-        const proj = data.find(p => p.slug === slug);
+        const list = Array.isArray(data) ? data : [];
+        const proj = list.find(p => p.slug === slug);
         if (proj) {
           setProject(proj);
           // Now fetch the blocks for this project
           fetch(`${API_URL}/api/case-studies/${proj.id}/blocks`)
-            .then(res => res.json())
+            .then(res => (res.ok ? res.json() : []))
             .then(blocksData => {
-              setBlocks(blocksData);
+              setBlocks(Array.isArray(blocksData) ? blocksData : []);
               setLoading(false);
-            });
+            })
+            .catch(() => setLoading(false));
         } else {
           setLoading(false);
         }

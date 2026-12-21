@@ -97,8 +97,8 @@ export default function Experience() {
   
   React.useEffect(() => {
     fetch(`${API_URL}/api/experiences`)
-      .then(res => res.json())
-      .then(data => setExperiences(data))
+      .then(res => (res.ok ? res.json() : []))
+      .then(data => setExperiences(Array.isArray(data) ? data : []))
       .catch(err => console.error(err));
   }, []);
 

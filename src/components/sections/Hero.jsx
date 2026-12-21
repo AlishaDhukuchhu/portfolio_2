@@ -106,9 +106,9 @@ export default function Hero() {
 
   useEffect(() => {
     fetch(`${API_URL}/api/settings/hero_section`)
-      .then(res => res.json())
+      .then(res => (res.ok ? res.json() : null))
       .then(data => {
-        if (data) setHeroData(data);
+        if (data && !data.error) setHeroData(data);
       })
       .catch(err => console.error(err));
   }, []);

@@ -153,8 +153,8 @@ export default function SelectedWork() {
   
   React.useEffect(() => {
     fetch(`${API_URL}/api/projects`)
-      .then(res => res.json())
-      .then(data => setProjects(data))
+      .then(res => (res.ok ? res.json() : []))
+      .then(data => setProjects(Array.isArray(data) ? data : []))
       .catch(err => console.error(err));
   }, []);
 

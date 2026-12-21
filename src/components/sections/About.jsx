@@ -38,9 +38,9 @@ export default function About() {
   
   useEffect(() => {
     fetch(`${API_URL}/api/settings/about_section`)
-      .then(res => res.json())
+      .then(res => (res.ok ? res.json() : null))
       .then(data => {
-        if (data) setAboutData(data);
+        if (data && !data.error) setAboutData(data);
       })
       .catch(err => console.error(err));
   }, []);
