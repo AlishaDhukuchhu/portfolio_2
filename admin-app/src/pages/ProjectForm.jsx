@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { LayoutDashboard, MoveLeft } from 'lucide-react';
 import { toast } from '../utils/toast';
+import { API_URL } from '../config';
 
 export default function ProjectForm() {
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ export default function ProjectForm() {
 
   useEffect(() => {
     if (id) {
-      fetch(`http://localhost:3001/api/projects`)
+      fetch(`${API_URL}/api/projects`)
         .then(res => res.json())
         .then(data => {
           const project = data.find(p => p.id === id);
@@ -53,7 +54,7 @@ export default function ProjectForm() {
 
   const handleSave = (e) => {
     e.preventDefault();
-    const url = id ? `http://localhost:3001/api/projects/${id}` : 'http://localhost:3001/api/projects';
+    const url = id ? `${API_URL}/api/projects/${id}` : `${API_URL}/api/projects`;
     const method = id ? 'PUT' : 'POST';
 
     fetch(url, {
@@ -194,7 +195,7 @@ export default function ProjectForm() {
                     const uploadData = new FormData();
                     uploadData.append('file', file);
                     try {
-                      const res = await fetch('http://localhost:3001/api/media', {
+                      const res = await fetch(`${API_URL}/api/media`, {
                         method: 'POST',
                         body: uploadData
                       });

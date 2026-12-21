@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmModal from '../components/ConfirmModal';
+import { API_URL } from '../config';
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
@@ -14,7 +15,7 @@ export default function Projects() {
   const navigate = useNavigate();
 
   const fetchProjects = () => {
-    fetch('http://localhost:3001/api/projects')
+    fetch(`${API_URL}/api/projects`)
       .then(res => res.json())
       .then(data => {
         setProjects(data);
@@ -37,7 +38,7 @@ export default function Projects() {
 
   const handleDelete = () => {
     if(!projectToDelete) return;
-    fetch(`http://localhost:3001/api/projects/${projectToDelete}`, { method: 'DELETE' })
+    fetch(`${API_URL}/api/projects/${projectToDelete}`, { method: 'DELETE' })
       .then(() => fetchProjects());
   };
 

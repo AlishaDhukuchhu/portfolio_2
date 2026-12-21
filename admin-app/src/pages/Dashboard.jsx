@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, PenLine, Upload, Home } from 'lucide-react';
+import { API_URL } from '../config';
 
 /* ── Helpers ───────────────────────────────────────────────── */
 function getGreeting() {
@@ -118,8 +119,8 @@ export default function Dashboard() {
 
   useEffect(() => {
     Promise.all([
-      fetch('http://localhost:3001/api/projects').then(r => r.json()).catch(() => []),
-      fetch('http://localhost:3001/api/case-studies').then(r => r.json()).catch(() => []),
+      fetch(`${API_URL}/api/projects`).then(r => r.json()).catch(() => []),
+      fetch(`${API_URL}/api/case-studies`).then(r => r.json()).catch(() => []),
     ]).then(([proj, cs]) => {
       setProjects(Array.isArray(proj) ? proj : []);
       setCaseStudies(Array.isArray(cs) ? cs : []);

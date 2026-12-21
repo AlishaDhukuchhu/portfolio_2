@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Settings as SettingsIcon } from 'lucide-react';
 import { toast } from '../utils/toast';
+import { API_URL } from '../config';
 
 export default function Settings() {
   const [activeTab, setActiveTab] = useState('Theme & Badges');
@@ -12,7 +13,7 @@ export default function Settings() {
   });
 
   useEffect(() => {
-    fetch('http://localhost:3001/api/settings/theme_settings')
+    fetch(`${API_URL}/api/settings/theme_settings`)
       .then(res => res.json())
       .then(data => {
         if (data) {
@@ -30,7 +31,7 @@ export default function Settings() {
 
   const handleSave = (e) => {
     e.preventDefault();
-    fetch('http://localhost:3001/api/settings', {
+    fetch(`${API_URL}/api/settings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key: 'theme_settings', value: settings })

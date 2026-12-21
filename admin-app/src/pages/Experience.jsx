@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Trash2, Eye, GripVertical } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
 import { toast } from '../utils/toast';
+import { API_URL } from '../config';
 
 export default function Experience() {
   const [experiences, setExperiences] = useState([]);
@@ -19,7 +20,7 @@ export default function Experience() {
   });
 
   const fetchExperiences = () => {
-    fetch('http://localhost:3001/api/experiences')
+    fetch(`${API_URL}/api/experiences`)
       .then(res => res.json())
       .then(data => { setExperiences(data); setLoading(false); })
       .catch(err => { setError('Failed to fetch experience data.'); setLoading(false); });
@@ -39,7 +40,7 @@ export default function Experience() {
     const payload = { ...dataToSave, startDate: finalStartDate, order: parseInt(formData.order), type: activeTab };
     
     if (editingId) {
-      fetch(`http://localhost:3001/api/experiences/${editingId}`, {
+      fetch(`${API_URL}/api/experiences/${editingId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -52,7 +53,7 @@ export default function Experience() {
       })
       .catch(err => toast.error('Failed to update entry.'));
     } else {
-      fetch('http://localhost:3001/api/experiences', {
+      fetch(`${API_URL}/api/experiences`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -93,7 +94,7 @@ export default function Experience() {
 
   const handleDelete = () => {
     if(!experienceToDelete) return;
-    fetch(`http://localhost:3001/api/experiences/${experienceToDelete}`, { method: 'DELETE' })
+    fetch(`${API_URL}/api/experiences/${experienceToDelete}`, { method: 'DELETE' })
       .then(() => {
         setIsDeleteModalOpen(false);
         fetchExperiences();

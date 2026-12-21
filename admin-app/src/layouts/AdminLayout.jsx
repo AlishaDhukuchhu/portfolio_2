@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, FileText, UserCircle, Settings, Image as ImageIcon, Zap, Star, Link as LinkIcon, MoveLeft, BookOpen } from 'lucide-react';
 import ToastContainer from '../components/ToastContainer';
+import { PORTFOLIO_URL } from '../config';
 
 export default function AdminLayout() {
   const location = useLocation();
@@ -68,7 +69,7 @@ export default function AdminLayout() {
         </nav>
         
         <div style={{ padding: '24px', marginTop: 'auto' }}>
-          <a href="http://localhost:5173" target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-muted)', textDecoration: 'none', fontSize: '14px' }}>
+          <a href={PORTFOLIO_URL} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-muted)', textDecoration: 'none', fontSize: '14px' }}>
             <MoveLeft size={16} />
             Back to Portfolio
           </a>

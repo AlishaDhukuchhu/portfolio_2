@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Trash2 } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
+import { API_URL } from '../config';
 
 export default function NavbarLinks() {
   const [links, setLinks] = useState([]);
@@ -14,7 +15,7 @@ export default function NavbarLinks() {
   });
 
   const fetchLinks = () => {
-    fetch('http://localhost:3001/api/navigation')
+    fetch(`${API_URL}/api/navigation`)
       .then(res => res.json())
       .then(data => { setLinks(data); setLoading(false); })
       .catch(() => setLoading(false));
@@ -33,7 +34,7 @@ export default function NavbarLinks() {
 
   const handleAdd = (e) => {
     e.preventDefault();
-    fetch('http://localhost:3001/api/navigation', {
+    fetch(`${API_URL}/api/navigation`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...formData, order: parseInt(formData.order) })
@@ -51,7 +52,7 @@ export default function NavbarLinks() {
 
   const handleDelete = () => {
     if(!linkToDelete) return;
-    fetch(`http://localhost:3001/api/navigation/${linkToDelete}`, { method: 'DELETE' })
+    fetch(`${API_URL}/api/navigation/${linkToDelete}`, { method: 'DELETE' })
       .then(() => {
         setIsDeleteModalOpen(false);
         fetchLinks();

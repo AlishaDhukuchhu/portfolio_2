@@ -14,6 +14,7 @@ import AboutMe from './pages/AboutMe';
 import HeroSection from './pages/HeroSection';
 import AboutSection from './pages/AboutSection';
 import Login from './pages/Login';
+import { API_URL } from './config';
 import './index.css';
 
 function App() {
@@ -23,7 +24,7 @@ function App() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
-      fetch('http://localhost:3001/api/auth/verify', {
+      fetch(`${API_URL}/api/auth/verify`, {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       .then(res => res.json())

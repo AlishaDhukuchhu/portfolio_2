@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Trash2, LayoutTemplate, X } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
+import { API_URL } from '../config';
 
 export default function CaseStudies() {
   const [caseStudies, setCaseStudies] = useState([]);
@@ -13,7 +14,7 @@ export default function CaseStudies() {
   const [studyToDelete,     setStudyToDelete]     = useState(null);
 
   const fetchCaseStudies = () => {
-    fetch('http://localhost:3001/api/case-studies')
+    fetch(`${API_URL}/api/case-studies`)
       .then(res => res.json())
       .then(data => { setCaseStudies(Array.isArray(data) ? data : []); setLoading(false); })
       .catch(() => setLoading(false));
@@ -23,7 +24,7 @@ export default function CaseStudies() {
 
   const handleAdd = (e) => {
     e.preventDefault();
-    fetch('http://localhost:3001/api/case-studies', {
+    fetch(`${API_URL}/api/case-studies`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(formData),
@@ -38,7 +39,7 @@ export default function CaseStudies() {
 
   const handleDelete = () => {
     if (!studyToDelete) return;
-    fetch(`http://localhost:3001/api/case-studies/${studyToDelete}`, { method: 'DELETE' })
+    fetch(`${API_URL}/api/case-studies/${studyToDelete}`, { method: 'DELETE' })
       .then(() => { setIsDeleteModalOpen(false); fetchCaseStudies(); });
   };
 

@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { ArrowLeft, Type, Image as ImageIcon, Layout, Trash2, GripVertical, Save, BookOpen } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
+import { API_URL } from '../config';
 
 /* ── Block renderers ─────────────────────────────────────── */
 function HeadingBlock({ block, onUpdate }) {
@@ -70,18 +71,18 @@ export default function CaseStudyBuilder() {
   const [blockToDelete,   setBlockToDelete]   = useState(null);
 
   useEffect(() => {
-    fetch('http://localhost:3001/api/case-studies')
+    fetch(`${API_URL}/api/case-studies`)
       .then(r => r.json())
       .then(data => setProject(Array.isArray(data) ? data.find(p => p.id === id) : null));
 
-    fetch(`http://localhost:3001/api/case-studies/${id}/blocks`)
+    fetch(`${API_URL}/api/case-studies/${id}/blocks`)
       .then(r => r.json())
       .then(data => { setBlocks(Array.isArray(data) ? data : []); setLoading(false); })
       .catch(() => setLoading(false));
   }, [id]);
 
   const addBlock = (type) => {
-    fetch(`http://localhost:3001/api/case-studies/${id}/blocks`, {
+    fetch(`${API_URL}/api/case-studies/${id}/blocks`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type, content: '' }),
@@ -92,7 +93,7 @@ export default function CaseStudyBuilder() {
 
   const updateBlockContent = (blockId, content) => {
     setBlocks(prev => prev.map(b => b.id === blockId ? { ...b, content } : b));
-    fetch(`http://localhost:3001/api/blocks/${blockId}`, {
+    fetch(`${API_URL}/api/blocks/${blockId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ content }),
@@ -106,7 +107,7 @@ export default function CaseStudyBuilder() {
 
   const deleteBlock = () => {
     if (!blockToDelete) return;
-    fetch(`http://localhost:3001/api/blocks/${blockToDelete}`, { method: 'DELETE' })
+    fetch(`${API_URL}/api/blocks/${blockToDelete}`, { method: 'DELETE' })
       .then(() => {
         setBlocks(prev => prev.filter(b => b.id !== blockToDelete));
         setBlockToDelete(null);
@@ -120,7 +121,7 @@ export default function CaseStudyBuilder() {
     items.splice(result.destination.index, 0, moved);
     const reordered = items.map((b, i) => ({ ...b, order: i }));
     setBlocks(reordered);
-    fetch('http://localhost:3001/api/blocks/reorder', {
+    fetch(`${API_URL}/api/blocks/reorder`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ blocks: reordered.map(b => ({ id: b.id, order: b.order })) }),
@@ -129,7 +130,7 @@ export default function CaseStudyBuilder() {
 
   const handlePublish = () => {
     setSaving(true);
-    fetch(`http://localhost:3001/api/case-studies/${id}`, {
+    fetch(`${API_URL}/api/case-studies/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: 'Published' }),

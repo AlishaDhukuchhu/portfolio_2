@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { UserCircle } from 'lucide-react';
 import { toast } from '../utils/toast';
+import { API_URL } from '../config';
 
 export default function AboutSection() {
   const [loading, setLoading] = useState(true);
@@ -16,7 +17,7 @@ export default function AboutSection() {
   });
 
   useEffect(() => {
-    fetch('http://localhost:3001/api/settings/about_section')
+    fetch(`${API_URL}/api/settings/about_section`)
       .then(res => res.json())
       .then(data => {
         if (data) {
@@ -37,7 +38,7 @@ export default function AboutSection() {
     const uploadData = new FormData();
     uploadData.append('file', file);
     try {
-      const res = await fetch('http://localhost:3001/api/media', {
+      const res = await fetch(`${API_URL}/api/media`, {
         method: 'POST',
         body: uploadData
       });
@@ -52,7 +53,7 @@ export default function AboutSection() {
 
   const handleSave = (e) => {
     e.preventDefault();
-    fetch('http://localhost:3001/api/settings', {
+    fetch(`${API_URL}/api/settings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key: 'about_section', value: formData })

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { UploadCloud, Image as ImageIcon, Link as LinkIcon } from 'lucide-react';
+import { API_URL } from '../config';
 
 export default function MediaLibrary() {
   const [media,       setMedia]       = useState([]);
@@ -8,7 +9,7 @@ export default function MediaLibrary() {
   const fileInputRef = useRef(null);
 
   const fetchMedia = () => {
-    fetch('http://localhost:3001/api/media')
+    fetch(`${API_URL}/api/media`)
       .then(res => res.json())
       .then(data => setMedia(Array.isArray(data) ? data : []))
       .catch(() => {});
@@ -22,7 +23,7 @@ export default function MediaLibrary() {
     setIsUploading(true);
     const formData = new FormData();
     formData.append('file', file);
-    fetch('http://localhost:3001/api/media', { method: 'POST', body: formData })
+    fetch(`${API_URL}/api/media`, { method: 'POST', body: formData })
       .then(res => res.json())
       .then(() => { setIsUploading(false); fetchMedia(); })
       .catch(() => setIsUploading(false));
