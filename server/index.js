@@ -24,17 +24,21 @@ const allowedOrigins = process.env.CORS_ORIGIN
 app.use(cors(allowedOrigins ? { origin: allowedOrigins } : undefined));
 app.use(express.json());
 
-// Serve uploads folder statically
+// Serve uploads folder statically (check temp uploads on Vercel, then bundled uploads)
 const path = require('path');
 const fs = require('fs');
 const isVercel = Boolean(process.env.VERCEL);
-const uploadsDir = isVercel ? path.join('/tmp', 'uploads') : path.join(__dirname, 'uploads');
+const bundledUploadsDir = path.join(__dirname, 'uploads');
+const uploadsDir = isVercel ? path.join('/tmp', 'uploads') : bundledUploadsDir;
 try {
   fs.mkdirSync(uploadsDir, { recursive: true });
 } catch (err) {
   console.warn('Could not create uploads directory:', err.message);
 }
 app.use('/uploads', express.static(uploadsDir));
+if (isVercel) {
+  app.use('/uploads', express.static(bundledUploadsDir));
+}
 
 // Configure Multer for file uploads
 const multer = require('multer');

@@ -30,15 +30,13 @@
     {
       "source": "/admin",
       "destination": {
-        "service": "admin-app",
-        "path": "/"
+        "service": "admin-app"
       }
     },
     {
       "source": "/admin/(.*)",
       "destination": {
-        "service": "admin-app",
-        "path": "/$1"
+        "service": "admin-app"
       }
     },
     {
