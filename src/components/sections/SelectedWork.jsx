@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useCursor } from '../../context/CursorContext';
 import { ArrowUpRight } from 'lucide-react';
+import { API_URL } from '../../config';
 
 
 const ProjectCard = ({ project }) => {
@@ -151,7 +152,7 @@ export default function SelectedWork() {
   const [activeCategory, setActiveCategory] = React.useState('All');
   
   React.useEffect(() => {
-    fetch('http://localhost:3001/api/projects')
+    fetch(`${API_URL}/api/projects`)
       .then(res => res.json())
       .then(data => setProjects(data))
       .catch(err => console.error(err));

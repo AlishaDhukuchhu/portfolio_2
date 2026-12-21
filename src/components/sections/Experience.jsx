@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { API_URL } from '../../config';
 
 
 
@@ -95,7 +96,7 @@ export default function Experience() {
   const [experiences, setExperiences] = React.useState([]);
   
   React.useEffect(() => {
-    fetch('http://localhost:3001/api/experiences')
+    fetch(`${API_URL}/api/experiences`)
       .then(res => res.json())
       .then(data => setExperiences(data))
       .catch(err => console.error(err));

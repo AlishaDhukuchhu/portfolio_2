@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { useCursor } from '../../context/CursorContext';
 import { ArrowRight, FileText } from 'lucide-react';
+import { API_URL } from '../../config';
 
 // Background Wave Component
 const WaveBackground = () => (
@@ -104,7 +105,7 @@ export default function Hero() {
   const textY = useTransform(smoothY, [-0.5, 0.5], [10, -10]);
 
   useEffect(() => {
-    fetch('http://localhost:3001/api/settings/hero_section')
+    fetch(`${API_URL}/api/settings/hero_section`)
       .then(res => res.json())
       .then(data => {
         if (data) setHeroData(data);

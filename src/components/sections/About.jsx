@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { API_URL } from '../../config';
 
 const AnimatedTag = ({ children, index, sectionDelay = 0 }) => (
   <motion.div
@@ -36,7 +37,7 @@ export default function About() {
   const [aboutData, setAboutData] = useState(null);
   
   useEffect(() => {
-    fetch('http://localhost:3001/api/settings/about_section')
+    fetch(`${API_URL}/api/settings/about_section`)
       .then(res => res.json())
       .then(data => {
         if (data) setAboutData(data);

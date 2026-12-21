@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useCursor } from '../context/CursorContext';
+import { API_URL } from '../config';
 
 export default function CaseStudy() {
   const { slug } = useParams();
@@ -14,14 +15,14 @@ export default function CaseStudy() {
   useEffect(() => {
     // We need to fetch the project by slug, but our API fetch currently returns all projects.
     // For now we'll fetch all and find the one that matches.
-    fetch('http://localhost:3001/api/case-studies')
+    fetch(`${API_URL}/api/case-studies`)
       .then(res => res.json())
       .then(data => {
         const proj = data.find(p => p.slug === slug);
         if (proj) {
           setProject(proj);
           // Now fetch the blocks for this project
-          fetch(`http://localhost:3001/api/case-studies/${proj.id}/blocks`)
+          fetch(`${API_URL}/api/case-studies/${proj.id}/blocks`)
             .then(res => res.json())
             .then(blocksData => {
               setBlocks(blocksData);
