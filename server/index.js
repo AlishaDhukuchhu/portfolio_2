@@ -11,21 +11,40 @@ const app = express();
 const prisma = new PrismaClient();
 const PORT = process.env.PORT || 3001;
 
-app.use(cors());
+app.set('trust proxy', 1);
+
+if (!process.env.JWT_SECRET) {
+  console.warn('Warning: JWT_SECRET is not set. Auth login and verification will fail until it is configured.');
+}
+
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim()).filter(Boolean)
+  : null;
+
+app.use(cors(allowedOrigins ? { origin: allowedOrigins } : undefined));
 app.use(express.json());
 
 // Serve uploads folder statically
 const path = require('path');
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+const fs = require('fs');
+const uploadsDir = path.join(__dirname, 'uploads');
+fs.mkdirSync(uploadsDir, { recursive: true });
+app.use('/uploads', express.static(uploadsDir));
 
 // Configure Multer for file uploads
 const multer = require('multer');
-const fs = require('fs');
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'uploads/'),
+  destination: (req, file, cb) => cb(null, uploadsDir),
   filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname.replace(/\s+/g, '-'))
 });
 const upload = multer({ storage });
+
+const getBaseUrl = (req) => {
+  if (process.env.PUBLIC_URL) {
+    return process.env.PUBLIC_URL.replace(/\/+$/, '');
+  }
+  return `${req.protocol}://${req.get('host')}`;
+};
 
 // --- Authentication Middleware ---
 const authenticateToken = (req, res, next) => {
@@ -344,8 +363,9 @@ app.post('/api/settings', async (req, res) => {
 // --- Media Library Routes ---
 app.get('/api/media', (req, res) => {
   try {
-    const files = fs.readdirSync(path.join(__dirname, 'uploads'));
-    const mediaUrls = files.map(file => `http://localhost:${PORT}/uploads/${file}`);
+    const files = fs.readdirSync(uploadsDir);
+    const baseUrl = getBaseUrl(req);
+    const mediaUrls = files.map(file => `${baseUrl}/uploads/${file}`);
     res.json(mediaUrls);
   } catch (error) {
     res.status(500).json({ error: 'Failed to read media directory' });
@@ -355,14 +375,18 @@ app.get('/api/media', (req, res) => {
 app.post('/api/media', upload.single('file'), (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
-    const fileUrl = `http://localhost:${PORT}/uploads/${req.file.filename}`;
+    const fileUrl = `${getBaseUrl(req)}/uploads/${req.file.filename}`;
     res.json({ url: fileUrl });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`CRM Backend running on http://localhost:${PORT}`);
-});
+// Start Server (when run directly)
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`CRM Backend running on port ${PORT}`);
+  });
+}
+
+module.exports = app;
