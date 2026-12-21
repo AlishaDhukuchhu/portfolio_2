@@ -27,8 +27,13 @@ app.use(express.json());
 // Serve uploads folder statically
 const path = require('path');
 const fs = require('fs');
-const uploadsDir = path.join(__dirname, 'uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
+const isVercel = Boolean(process.env.VERCEL);
+const uploadsDir = isVercel ? path.join('/tmp', 'uploads') : path.join(__dirname, 'uploads');
+try {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+} catch (err) {
+  console.warn('Could not create uploads directory:', err.message);
+}
 app.use('/uploads', express.static(uploadsDir));
 
 // Configure Multer for file uploads
