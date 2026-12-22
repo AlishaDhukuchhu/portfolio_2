@@ -16,13 +16,20 @@ export default function Projects() {
 
   const fetchProjects = () => {
     fetch(`${API_URL}/api/projects`)
-      .then(res => res.json())
+      .then(async res => {
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !Array.isArray(data)) {
+          throw new Error(data?.error || 'Failed to fetch projects.');
+        }
+        return data;
+      })
       .then(data => {
         setProjects(data);
+        setError(null);
         setLoading(false);
       })
       .catch(err => {
-        setError('Failed to fetch projects.');
+        setError(err.message || 'Failed to fetch projects.');
         setLoading(false);
       });
   };
@@ -37,9 +44,20 @@ export default function Projects() {
   };
 
   const handleDelete = () => {
-    if(!projectToDelete) return;
+    if (!projectToDelete) return;
     fetch(`${API_URL}/api/projects/${projectToDelete}`, { method: 'DELETE' })
-      .then(() => fetchProjects());
+      .then(async res => {
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || 'Failed to delete project.');
+        }
+        setIsDeleteModalOpen(false);
+        setProjectToDelete(null);
+        fetchProjects();
+      })
+      .catch(err => {
+        setError(err.message || 'Failed to delete project.');
+      });
   };
 
   const [activeCategory, setActiveCategory] = useState('All');

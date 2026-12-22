@@ -6,6 +6,47 @@ import { ArrowUpRight } from 'lucide-react';
 import { API_URL } from '../../config';
 
 
+const FASHIONISTA_URL = 'https://fashion-assistant.alishadhukuchhu.com.np/';
+
+const getExternalProjectUrl = (project) => {
+  const title = (project?.title || '').trim().toLowerCase();
+  const slug = (project?.slug || '').trim();
+
+  if (
+    title === 'fashionista' ||
+    slug === FASHIONISTA_URL ||
+    slug === 'https://fashion-assistant.alishadhukuchhu.com.np'
+  ) {
+    return FASHIONISTA_URL;
+  }
+
+  return null;
+};
+
+const ProjectLink = ({ project, children }) => {
+  const style = { textDecoration: 'none', color: 'inherit', display: 'block' };
+  const externalUrl = getExternalProjectUrl(project);
+
+  if (externalUrl) {
+    return (
+      <a
+        href={externalUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={style}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link to={`/work/${project.slug}`} style={style}>
+      {children}
+    </Link>
+  );
+};
+
 const ProjectCard = ({ project }) => {
   const { mouseEnterHandler, mouseLeaveHandler } = useCursor();
   const cardRef = useRef(null);
@@ -25,7 +66,7 @@ const ProjectCard = ({ project }) => {
       style={{ scale, y, opacity, marginBottom: 'var(--space-2xl)' }}
       className="project-card"
     >
-      <Link to={`/work/${project.slug}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+      <ProjectLink project={project}>
         <div
           style={{
             position: 'relative',
@@ -74,7 +115,7 @@ const ProjectCard = ({ project }) => {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
-            <p style={{ fontSize: 'var(--text-lg)' }}>{project.desc}</p>
+            <p style={{ fontSize: 'var(--text-lg)' }}>{project.shortDesc || project.desc}</p>
             <div style={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -88,7 +129,7 @@ const ProjectCard = ({ project }) => {
             </div>
           </div>
         </div>
-      </Link>
+      </ProjectLink>
     </motion.div>
   );
 };

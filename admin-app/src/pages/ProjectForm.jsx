@@ -7,6 +7,8 @@ import { API_URL } from '../config';
 export default function ProjectForm() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [loading, setLoading] = useState(Boolean(id));
+  const [saving, setSaving] = useState(false);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -22,10 +24,22 @@ export default function ProjectForm() {
     isFeatured: false
   });
 
+  const defaultCategories = ['Website', 'Web App', 'Mobile App', 'Branding'];
+  const categoryOptions = formData.category && !defaultCategories.includes(formData.category)
+    ? [...defaultCategories, formData.category]
+    : defaultCategories;
+
   useEffect(() => {
     if (id) {
+      setLoading(true);
       fetch(`${API_URL}/api/projects`)
-        .then(res => res.json())
+        .then(async res => {
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !Array.isArray(data)) {
+            throw new Error(data?.error || 'Failed to load project.');
+          }
+          return data;
+        })
         .then(data => {
           const project = data.find(p => p.id === id);
           if (project) {
@@ -40,33 +54,54 @@ export default function ProjectForm() {
               projectUrl: project.projectUrl || '',
               thumbnail: project.thumbnail || '',
               status: project.status || 'Draft',
-              isFeatured: project.isFeatured || false
+              isFeatured: Boolean(project.isFeatured)
             });
+          } else {
+            toast.error('Project not found.');
           }
-        });
+        })
+        .catch(err => toast.error(err.message || 'Failed to load project.'))
+        .finally(() => setLoading(false));
     }
   }, [id]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData({ ...formData, [name]: type === 'checkbox' ? checked : value });
+    setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
+    if (saving) return;
+
     const url = id ? `${API_URL}/api/projects/${id}` : `${API_URL}/api/projects`;
     const method = id ? 'PUT' : 'POST';
+    const payload = {
+      ...formData,
+      title: formData.title.trim(),
+      slug: formData.slug.trim(),
+      projectUrl: formData.projectUrl.trim(),
+    };
 
-    fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(formData)
-    })
-    .then(res => res.json())
-    .then(() => {
+    setSaving(true);
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || `Failed to save project (${res.status}).`);
+        return;
+      }
+      toast.success(id ? 'Project updated successfully!' : 'Project created successfully!');
       navigate('/projects');
-    })
-    .catch(err => toast.error('Failed to save project.'));
+    } catch (err) {
+      toast.error(err.message || 'Failed to save project.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -93,6 +128,9 @@ export default function ProjectForm() {
       </div>
 
       <div className="cms-card">
+        {loading ? (
+          <div style={{ padding: '24px 0', color: '#9ca3af', fontSize: '14px' }}>Loading project details...</div>
+        ) : (
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
           
           <div>
@@ -114,10 +152,9 @@ export default function ProjectForm() {
             <label className="cms-label">Category</label>
             <select name="category" className="cms-input" value={formData.category} onChange={handleChange} style={{ appearance: 'auto' }}>
               <option value="" disabled>Select a category</option>
-              <option value="Website">Website</option>
-              <option value="Web App">Web App</option>
-              <option value="Mobile App">Mobile App</option>
-              <option value="Branding">Branding</option>
+              {categoryOptions.map(cat => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
             </select>
           </div>
 
@@ -181,7 +218,7 @@ export default function ProjectForm() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
             <div>
               <label className="cms-label">Project URL (Link)</label>
-              <input type="url" name="projectUrl" className="cms-input" placeholder="https://..." value={formData.projectUrl} onChange={handleChange} />
+              <input type="text" name="projectUrl" className="cms-input" placeholder="https://..." value={formData.projectUrl} onChange={handleChange} />
             </div>
             <div>
               <label className="cms-label">Thumbnail Image</label>
@@ -199,11 +236,13 @@ export default function ProjectForm() {
                         method: 'POST',
                         body: uploadData
                       });
-                      const data = await res.json();
-                      if (data.url) {
-                        setFormData({ ...formData, thumbnail: data.url });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok || !data.url) {
+                        toast.error(data.error || 'Failed to upload image.');
+                        return;
                       }
-                    } catch (err) {
+                      setFormData(prev => ({ ...prev, thumbnail: data.url }));
+                    } catch {
                       toast.error('Failed to upload image.');
                     }
                   }}
@@ -241,8 +280,8 @@ export default function ProjectForm() {
           </div>
 
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <button type="submit" className="btn-primary">
-              Save Project
+            <button type="submit" className="btn-primary" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Project'}
             </button>
             <button type="button" onClick={() => navigate('/projects')} className="btn-ghost">
               Cancel
@@ -250,6 +289,7 @@ export default function ProjectForm() {
           </div>
           
         </form>
+        )}
       </div>
     </div>
   );

@@ -40,12 +40,15 @@ if (isVercel) {
   app.use('/uploads', express.static(bundledUploadsDir));
 }
 
-// Configure Multer for file uploads
+// Configure Multer for file uploads (Vercel Blob when configured, local disk otherwise)
 const multer = require('multer');
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname.replace(/\s+/g, '-'))
-});
+const useBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const storage = useBlob
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (req, file, cb) => cb(null, uploadsDir),
+      filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname.replace(/\s+/g, '-'))
+    });
 const upload = multer({ storage });
 
 const getBaseUrl = (req) => {
@@ -112,6 +115,37 @@ app.get('/api/auth/verify', authenticateToken, (req, res) => {
 });
 
 // --- Project Routes ---
+const PROJECT_FIELDS = [
+  'title', 'slug', 'shortDesc', 'fullDesc', 'client', 'industry',
+  'category', 'role', 'year', 'duration', 'platform', 'projectUrl',
+  'thumbnail', 'heroImage', 'gallery', 'tools', 'services', 'results',
+  'status', 'isFeatured', 'order', 'seoTitle', 'seoDesc', 'ogImage'
+];
+
+const pickProjectData = (body = {}) => {
+  const data = {};
+  for (const field of PROJECT_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(body, field) && body[field] !== undefined) {
+      data[field] = body[field];
+    }
+  }
+  if (typeof data.title === 'string') data.title = data.title.trim();
+  if (typeof data.slug === 'string') data.slug = data.slug.trim();
+  if (typeof data.projectUrl === 'string') data.projectUrl = data.projectUrl.trim();
+  if (data.isFeatured !== undefined) data.isFeatured = Boolean(data.isFeatured);
+  return data;
+};
+
+const handlePrismaError = (res, error) => {
+  if (error?.code === 'P2002') {
+    return res.status(409).json({ error: 'A project with this slug already exists. Please use a unique slug.' });
+  }
+  if (error?.code === 'P2025') {
+    return res.status(404).json({ error: 'Project not found.' });
+  }
+  return res.status(500).json({ error: error.message });
+};
+
 app.get('/api/projects', async (req, res) => {
   try {
     const projects = await prisma.project.findMany({
@@ -125,24 +159,27 @@ app.get('/api/projects', async (req, res) => {
 
 app.post('/api/projects', async (req, res) => {
   try {
-    const project = await prisma.project.create({
-      data: req.body
-    });
+    const data = pickProjectData(req.body);
+    if (!data.title || !data.slug) {
+      return res.status(400).json({ error: 'Project title and slug are required.' });
+    }
+    const project = await prisma.project.create({ data });
     res.json(project);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handlePrismaError(res, error);
   }
 });
 
 app.put('/api/projects/:id', async (req, res) => {
   try {
+    const data = pickProjectData(req.body);
     const project = await prisma.project.update({
       where: { id: req.params.id },
-      data: req.body
+      data
     });
     res.json(project);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handlePrismaError(res, error);
   }
 });
 
@@ -370,20 +407,42 @@ app.post('/api/settings', async (req, res) => {
 });
 
 // --- Media Library Routes ---
-app.get('/api/media', (req, res) => {
+app.get('/api/media', async (req, res) => {
   try {
-    const files = fs.readdirSync(uploadsDir);
     const baseUrl = getBaseUrl(req);
+    if (useBlob) {
+      const { list } = await import('@vercel/blob');
+      const { blobs } = await list({ token: process.env.BLOB_READ_WRITE_TOKEN });
+      const blobUrls = blobs.map(blob => blob.url);
+      let bundledUrls = [];
+      try {
+        bundledUrls = fs.readdirSync(bundledUploadsDir).map(file => `${baseUrl}/uploads/${file}`);
+      } catch {
+        bundledUrls = [];
+      }
+      return res.json([...blobUrls, ...bundledUrls]);
+    }
+    const files = fs.readdirSync(uploadsDir);
     const mediaUrls = files.map(file => `${baseUrl}/uploads/${file}`);
     res.json(mediaUrls);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to read media directory' });
+    res.status(500).json({ error: error.message || 'Failed to read media directory' });
   }
 });
 
-app.post('/api/media', upload.single('file'), (req, res) => {
+app.post('/api/media', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+    if (useBlob) {
+      const { put } = await import('@vercel/blob');
+      const safeName = `${Date.now()}-${req.file.originalname.replace(/\s+/g, '-')}`;
+      const blob = await put(safeName, req.file.buffer, {
+        access: 'public',
+        contentType: req.file.mimetype,
+        token: process.env.BLOB_READ_WRITE_TOKEN,
+      });
+      return res.json({ url: blob.url });
+    }
     const fileUrl = `${getBaseUrl(req)}/uploads/${req.file.filename}`;
     res.json({ url: fileUrl });
   } catch (error) {

@@ -8,4 +8,9 @@ export default defineConfig({
     outDir: 'dist/admin',
   },
   plugins: [react()],
+  server: {
+    proxy: {
+      '/uploads': 'http://localhost:3001',
+    },
+  },
 })
